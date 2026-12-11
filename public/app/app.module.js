@@ -1,19 +1,19 @@
 "use strict";
 
 (function(angular) {
-	angular.module("wcm-participation_1.1.7.factories", []);
-	angular.module("wcm-participation_1.1.7.services", ["wcm-participation_1.1.7.factories"]);
-	angular.module("wcm-participation_1.1.7.controllers", ["wcm-participation_1.1.7.services"]);
-	angular.module("wcm-participation_1.1.7.directives", ["wcm-participation_1.1.7.controllers"]);
+	angular.module("wcm-participation_1.1.9.factories", []);
+	angular.module("wcm-participation_1.1.9.services", ["wcm-participation_1.1.9.factories"]);
+	angular.module("wcm-participation_1.1.9.controllers", ["wcm-participation_1.1.9.services"]);
+	angular.module("wcm-participation_1.1.9.directives", ["wcm-participation_1.1.9.controllers"]);
 
-	angular.module("wcm-participation_1.1.7", [
+	angular.module("wcm-participation_1.1.9", [
 
 		"pelorus.services",
 
-		"wcm-participation_1.1.7.factories",
-		"wcm-participation_1.1.7.services",
-		"wcm-participation_1.1.7.controllers",
-		"wcm-participation_1.1.7.directives",
+		"wcm-participation_1.1.9.factories",
+		"wcm-participation_1.1.9.services",
+		"wcm-participation_1.1.9.controllers",
+		"wcm-participation_1.1.9.directives",
 
 	])
 		.run([function() {

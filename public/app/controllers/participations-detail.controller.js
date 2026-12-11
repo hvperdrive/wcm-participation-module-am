@@ -1,7 +1,7 @@
 "use strict";
 
 (function(angular) {
-	angular.module("wcm-participation_1.1.7.controllers")
+	angular.module("wcm-participation_1.1.9.controllers")
 		.controller("participationsDetailController", [
 			"$scope",
 			"$controller",
