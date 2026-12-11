@@ -8,6 +8,7 @@ const icalGenerator = require("ical-generator");
 const translator = require(path.join(process.cwd(), "/app/helpers/translator"));
 const queries = require("../queries");
 const variables = require("../variables");
+const subjectHelper = require("./subject");
 const baseTemplate = fs.readFileSync(path.join(__dirname, "./templates/baseLayout.html")).toString();
 
 const TYPE_REMIND = "TYPE_REMIND"; // Reminder e-mail for event
@@ -33,10 +34,10 @@ const getParticipationTemplate = (item, type) => {
 };
 const getParticipationSubject = (item, type) => {
 	const fieldId = R.pathOr(TYPE_MAP[TYPE_CONFIRM].subject, [type, "subject"])(TYPE_MAP);
-	const applicationTimeslot = R.pathOr(false, ["fields", "applicationTimeslot", "nl"])(item);
 
-	return R.pathOr(false, ["fields", fieldId, "nl"])(item) + applicationTimeslot ? " - " + applicationTimeslot : "";
+	return subjectHelper.getTemplate(item, fieldId);
 };
+const getApplicationTimeslot = R.pathOr(false, ["data", "applicationTimeslot"]);
 const getParticipationFields = R.compose(
 	R.omit([
 		"templateConfirmEmail",
@@ -87,8 +88,10 @@ const brandingMap = {
 	},
 };
 
-const mapToMailData = (applicationEmail, participation, type, application, additionalData) => {
+const mapToMailData = (applicationEmail, participation, type, application, additionalData, omitTimeslot) => {
 	const subject = getParticipationSubject(participation, type);
+	// The timeslot is the choice of one applicant, so it is left out of mails that are not for that applicant
+	const timeslot = omitTimeslot ? false : getApplicationTimeslot(application);
 	const template = getParticipationTemplate(participation, type);
 	const medium = R.pathOr("website", ["meta", "medium"])(application);
 	const proclaimerUrl = R.path(["email", "variables", medium === "website" ? "proclaimerUrl" : "dgvProclaimerUrl"], variables.get());
@@ -113,7 +116,7 @@ const mapToMailData = (applicationEmail, participation, type, application, addit
 	]).then((result) => ({
 		medium,
 		to: applicationEmail,
-		subject: result[0],
+		subject: subjectHelper.addTimeslot(result[0], timeslot),
 		template: baseTemplate,
 		data: Object.assign(data, { body: result[1] }),
 		icalEvent: getICalEvent(participation),
@@ -142,7 +145,8 @@ const createFinalRemindMailData = (data) => {
 			preMessage: "De volgend reminder e-mail werd succesvol verstuurd naar de ingeschreven personen",
 			proclaimerUrl,
 			branding,
-		}
+		},
+		true
 	).then((mailData) => Object.assign({}, mailData, { medium }, {
 		subject: "Reminder e-mail succesvol verzonden: " + mailData.subject,
 	}));
